@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новогоднее настроение</title>
+    <!-- Подключаем скрипт Telegram Web App -->
+    <script src="https://telegram.org"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at top, #1a2a4a, #0b101d);
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Гирлянда */
+        .garland {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            padding: 15px 0;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .bulb {
+            width: 16px;
+            height: 24px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            animation: glow 1.5s infinite alternate;
+        }
+
+        .bulb::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 4px;
+            width: 8px;
+            height: 6px;
+            background: #333;
+            border-radius: 2px;
+        }
+
+        /* Цвета лампочек */
+        .bulb:nth-child(4n+1) { background: #ff4d4d; box-shadow: 0 0 20px #ff4d4d; animation-delay: 0s; }
+        .bulb:nth-child(4n+2) { background: #ffd11a; box-shadow: 0 0 20px #ffd11a; animation-delay: 0.4s; }
+        .bulb:nth-child(4n+3) { background: #4dff88; box-shadow: 0 0 20px #4dff88; animation-delay: 0.8s; }
+        .bulb:nth-child(4n+4) { background: #4da6ff; box-shadow: 0 0 20px #4da6ff; animation-delay: 1.2s; }
+
+        .garland.off .bulb {
+            animation: none;
+            opacity: 0.3;
+            box-shadow: none;
+        }
+
+        @keyframes glow {
+            0% { opacity: 0.4; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        /* Основной контент */
+        .content {
+            padding: 20px;
+            max-width: 90%;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .timer {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 25px 0;
+        }
+
+        .time-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            padding: 12px 16px;
+            border-radius: 12px;
+            min-width: 55px;
+        }
+
+        .time-box span {
+            display: block;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffd11a;
+        }
+
+        .time-box small {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* Кнопки */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 85%;
+            max-width: 320px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-toggle {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        .btn-share {
+            background: #2aabee;
+            color: white;
+            box-shadow: 0 4px 15px rgba(42, 171, 238, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Гирлянда -->
+    <div class="garland" id="garland">
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    </div>
+
+    <!-- Текст и таймер -->
+    <div class="content">
+        <h1 id="greeting">С наступающим! 🎄</h1>
+        <p>До Нового года осталось:</p>
+        <div class="timer">
+            <div class="time-box"><span id="days">00</span><small>дней</small></div>
+            <div class="time-box"><span id="hours">00</span><small>часов</small></div>
+            <div class="time-box"><span id="mins">00</span><small>минут</small></div>
+            <div class="time-box"><span id="secs">00</span><small>секунд</small></div>
+        </div>
+    </div>
+
+    <!-- Кнопки управления -->
+    <div class="controls">
+        <button class="btn-toggle" onclick="toggleGarland()">💡 Вкл / Выкл гирлянду</button>
+        <button class="btn-share" onclick="shareApp()">🎁 Отправить другу в чат</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Разворачиваем на весь экран
+
+        // Подставляем имя пользователя из Telegram
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            const name = tg.initDataUnsafe.user.first_name;
+            document.getElementById('greeting').innerText = `С наступающим, ${name}! 🎄`;
+        }
+
+        // Переключение гирлянды
+        function toggleGarland() {
+            document.getElementById('garland').classList.toggle('off');
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light'); // Легкая вибрация при нажатии
+            }
+        }
+
+        // Таймер до следующего 1 января
+        function updateTimer() {
+            const now = new Date();
+            const nextYear = now.getFullYear() + 1;
+            const newYearDate = new Date(`January 1, ${nextYear} 00:00:00`);
+            const diff = newYearDate - now;
+
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((diff / 1000 / 60) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('days').innerText = String(d).padStart(2, '0');
+            document.getElementById('hours').innerText = String(h).padStart(2, '0');
+            document.getElementById('mins').innerText = String(m).padStart(2, '0');
+            document.getElementById('secs').innerText = String(s).padStart(2, '0');
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // Поделиться приложением в чате
+        function shareApp() {
+           
+            const botUsername = "@spb_008"; 
+            const text = "✨ Зажигай новогоднюю гирлянду вместе со мной!";
+            const shareUrl = `https://t.me{botUsername}&text=${encodeURIComponent(text)}`;
+            tg.openTelegramLink(shareUrl);
+        }
+    </script>
+</body>
+</html>
