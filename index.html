@@ -209,15 +209,15 @@
         updateTimer();
 
         // Поделиться приложением в чате
-       function shareApp() {
-            const botUsername = "N_d_o_bot";
+      function shareApp() {
+            const botUrl = "https://t.me";
             const text = "✨ Зажигай новогоднюю гирлянду вместе со мной!";
-            const shareUrl = "https://t.me" + botUsername + "&text=" + encodeURIComponent(text);
+            const shareUrl = "https://t.me" + encodeURIComponent(botUrl) + "&text=" + encodeURIComponent(text);
             
             if (tg && tg.openTelegramLink) {
                 tg.openTelegramLink(shareUrl);
             } else {
-                window.location.href = shareUrl;
+                window.open(shareUrl, "_blank");
             }
         }
     </script>
