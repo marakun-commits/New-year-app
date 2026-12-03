@@ -1,332 +1,99 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Новогодняя ёлка</title>
-    <script src="https://telegram.org"></script>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background: radial-gradient(circle at 50% 35%, #162b4d 0%, #09111e 100%);
-            color: #ffffff;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            height: 100vh;
-            width: 100vw;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-        }
-
-        /* Верхнее приветствие */
-        .header {
-            text-align: center;
-            padding-top: 16px;
-            z-index: 2;
-        }
-
-        .header h1 {
-            font-size: 20px;
-            font-weight: 700;
-            text-shadow: 0 2px 12px rgba(255, 255, 255, 0.35);
-            letter-spacing: 0.3px;
-        }
-
-        /* Центральная зона с ёлкой */
-        .tree-stage {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            z-index: 2;
-            padding: 5px;
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .tree-svg {
-            height: 100%;
-            max-height: 54vh;
-            width: auto;
-            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.6));
-            transition: transform 0.2s ease;
-        }
-
-        .tree-stage:active .tree-svg {
-            transform: scale(0.98);
-        }
-
-        /* Анимация звезды */
-        .star {
-            transform-origin: 150px 32px;
-            animation: starPulse 2s infinite alternate ease-in-out;
-        }
-
-        @keyframes starPulse {
-            0% { transform: scale(0.95); filter: drop-shadow(0 0 8px #ffd700); }
-            100% { transform: scale(1.1); filter: drop-shadow(0 0 20px #ffea00); }
-        }
-
-        /* Анимация огоньков на ёлке */
-        .light {
-            animation: blink 1.6s infinite alternate;
-        }
-
-        .light.c1 { fill: #ff3b3b; filter: drop-shadow(0 0 6px #ff3b3b); animation-delay: 0s; }
-        .light.c2 { fill: #ffd700; filter: drop-shadow(0 0 6px #ffd700); animation-delay: 0.4s; }
-        .light.c3 { fill: #00e676; filter: drop-shadow(0 0 6px #00e676); animation-delay: 0.8s; }
-        .light.c4 { fill: #29b6f6; filter: drop-shadow(0 0 6px #29b6f6); animation-delay: 1.2s; }
-
-        .tree-off .light {
-            animation: none;
-            opacity: 0.25;
-            filter: none;
-        }
-
-        .tree-off .star {
-            animation: none;
-            opacity: 0.5;
-            filter: none;
-        }
-
-        @keyframes blink {
-            0% { opacity: 0.35; r: 4.5; }
-            100% { opacity: 1; r: 6.5; }
-        }
-
-        /* Нижний подвал (Footer) с таймером */
-        .footer {
-            background: rgba(15, 25, 45, 0.78);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-top: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 24px 24px 0 0;
-            padding: 14px 18px 22px;
-            z-index: 3;
-            box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4);
-        }
-
-        .footer-title {
-            text-align: center;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: rgba(255, 255, 255, 0.7);
-            margin-bottom: 10px;
-        }
-
-        .timer {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-            max-width: 340px;
-            margin: 0 auto 14px;
-        }
-
-        .time-box {
-            flex: 1;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 8px 4px;
-            text-align: center;
-        }
-
-        .time-box span {
-            display: block;
-            font-size: 20px;
-            font-weight: 700;
-            color: #ffd11a;
-            line-height: 1.1;
-        }
-
-        .time-box small {
-            font-size: 11px;
-            color: rgba(255, 255, 255, 0.75);
-        }
-
-        /* Кнопки в подвале */
-        .actions {
-            display: flex;
-            gap: 10px;
-            max-width: 340px;
-            margin: 0 auto;
-        }
-
-        .btn {
-            flex: 1;
-            padding: 12px 10px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            text-align: center;
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            transition: transform 0.1s;
-        }
-
-        .btn:active {
-            transform: scale(0.96);
-        }
-
-        .btn-lights {
-            background: rgba(255, 255, 255, 0.14);
-            color: #ffffff;
-        }
-
-        .btn-share {
-            background: #2aabee;
-            color: #ffffff;
-            box-shadow: 0 4px 14px rgba(42, 171, 238, 0.35);
-        }
-
-        /* Снег на фоне */
-        .snowflake {
-            position: absolute;
-            top: -15px;
-            color: rgba(255, 255, 255, 0.65);
-            user-select: none;
-            pointer-events: none;
-            animation: fall linear infinite;
-            z-index: 1;
-        }
-
-        @keyframes fall {
-            to { transform: translateY(105vh); }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Новогодняя ёлка</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 50% 35%,#162b4d 0%,#09111e 100%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+#snowCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.header{text-align:center;padding-top:16px;z-index:2}
+.header h1{font-size:20px;font-weight:700;text-shadow:0 2px 12px rgba(255,255,255,.35)}
+.tree-stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;padding:5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tree-svg{height:100%;max-height:55vh;width:auto;filter:drop-shadow(0 15px 25px rgba(0,0,0,.65));transition:transform .2s ease}
+.tree-stage:active .tree-svg{transform:scale(.98)}
+.star{transform-origin:180px 30px;animation:starPulse 2s infinite alternate ease-in-out}
+@keyframes starPulse{0%{transform:scale(.95);filter:drop-shadow(0 0 8px #ffd700)}100%{transform:scale(1.12);filter:drop-shadow(0 0 22px #ffea00)}}
+.light{animation:blink 1.5s infinite alternate}
+.light.c1{fill:#ff3b3b;filter:drop-shadow(0 0 6px #ff3b3b);animation-delay:0s}
+.light.c2{fill:#ffd700;filter:drop-shadow(0 0 6px #ffd700);animation-delay:.35s}
+.light.c3{fill:#00e676;filter:drop-shadow(0 0 6px #00e676);animation-delay:.7s}
+.light.c4{fill:#29b6f6;filter:drop-shadow(0 0 6px #29b6f6);animation-delay:1.05s}
+.tree-off .light,.tree-off .star{animation:none;opacity:.25;filter:none}
+@keyframes blink{0%{opacity:.35;r:4.5}100%{opacity:1;r:6.5}}
+.footer{background:rgba(15,25,45,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.15);border-radius:24px 24px 0 0;padding:14px 18px 22px;z-index:3;box-shadow:0 -8px 30px rgba(0,0,0,.4)}
+.footer-title{text-align:center;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.7);margin-bottom:10px}
+.timer{display:flex;justify-content:space-between;gap:8px;max-width:340px;margin:0 auto 14px}
+.time-box{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 4px;text-align:center}
+.time-box span{display:block;font-size:20px;font-weight:700;color:#ffd11a;line-height:1.1}
+.time-box small{font-size:11px;color:rgba(255,255,255,.75)}
+.actions{display:flex;gap:10px;max-width:340px;margin:0 auto}
+.btn{flex:1;padding:12px 10px;border-radius:12px;font-size:14px;font-weight:600;text-align:center;text-decoration:none;border:none;cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.96)}
+.btn-lights{background:rgba(255,255,255,.14);color:#fff}
+.btn-share{background:#2aabee;color:#fff;box-shadow:0 4px 14px rgba(42,171,238,.35)}
+</style>
 </head>
 <body>
-
-    <!-- Шапка -->
-    <div class="header">
-        <h1 id="greeting">С наступающим Новым годом! ✨</h1>
-    </div>
-
-    <!-- Анимированная ёлка по центру (нажатие переключает гирлянду) -->
-    <div class="tree-stage" id="treeStage" onclick="toggleLights()">
-        <svg class="tree-svg" viewBox="0 0 300 380" xmlns="http://w3.org">
-            <!-- Ствол -->
-            <rect x="132" y="310" width="36" height="45" rx="4" fill="#5d3a1a" />
-            <!-- Снег под ёлкой -->
-            <ellipse cx="150" cy="355" rx="95" ry="14" fill="rgba(255, 255, 255, 0.85)" />
-
-            <!-- Нижний ярус хвои -->
-            <polygon points="150,150 35,315 265,315" fill="#145a32" />
-            <polygon points="150,150 150,315 265,315" fill="#0e4224" />
-
-            <!-- Средний ярус хвои -->
-            <polygon points="150,95 55,235 245,235" fill="#196f3d" />
-            <polygon points="150,95 150,235 245,235" fill="#145a32" />
-
-            <!-- Верхний ярус хвои -->
-            <polygon points="150,42 80,155 220,155" fill="#1e8449" />
-            <polygon points="150,42 150,155 220,155" fill="#196f3d" />
-
-            <!-- Нити гирлянды -->
-            <path d="M 105 135 Q 150 155 195 135" stroke="rgba(255,255,255,0.25)" stroke-width="2" fill="none" />
-            <path d="M 75 210 Q 150 240 225 210" stroke="rgba(255,255,255,0.25)" stroke-width="2" fill="none" />
-            <path d="M 50 285 Q 150 320 250 285" stroke="rgba(255,255,255,0.25)" stroke-width="2" fill="none" />
-
-            <!-- Звезда на макушке -->
-            <polygon class="star" points="150,10 157,26 175,26 161,37 166,54 150,44 134,54 139,37 125,26 143,26" fill="#ffd700" />
-
-            <!-- Огоньки на верхнем ярусе -->
-            <circle class="light c1" cx="130" cy="110" r="5" />
-            <circle class="light c2" cx="168" cy="105" r="5" />
-            <circle class="light c3" cx="115" cy="140" r="5" />
-            <circle class="light c4" cx="150" cy="145" r="5" />
-            <circle class="light c1" cx="185" cy="138" r="5" />
-
-            <!-- Огоньки на среднем ярусе -->
-            <circle class="light c4" cx="105" cy="185" r="5.5" />
-            <circle class="light c1" cx="145" cy="180" r="5.5" />
-            <circle class="light c2" cx="190" cy="188" r="5.5" />
-            <circle class="light c3" cx="85" cy="215" r="5.5" />
-            <circle class="light c4" cx="128" cy="222" r="5.5" />
-            <circle class="light c1" cx="172" cy="222" r="5.5" />
-            <circle class="light c2" cx="215" cy="214" r="5.5" />
-
-            <!-- Огоньки на нижнем ярусе -->
-            <circle class="light c2" cx="85" cy="260" r="6" />
-            <circle class="light c3" cx="130" cy="255" r="6" />
-            <circle class="light c4" cx="175" cy="262" r="6" />
-            <circle class="light c1" cx="215" cy="258" r="6" />
-            <circle class="light c1" cx="62" cy="292" r="6" />
-            <circle class="light c2" cx="105" cy="300" r="6" />
-            <circle class="light c3" cx="150" cy="303" r="6" />
-            <circle class="light c4" cx="195" cy="299" r="6" />
-            <circle class="light c1" cx="238" cy="290" r="6" />
-        </svg>
-    </div>
-
-    <!-- Подвал с таймером и кнопками -->
-    <div class="footer">
-        <div class="footer-title">До Нового года осталось</div>
-        <div class="timer">
-            <div class="time-box"><span id="days">00</span><small>дней</small></div>
-            <div class="time-box"><span id="hours">00</span><small>часов</small></div>
-            <div class="time-box"><span id="mins">00</span><small>минут</small></div>
-            <div class="time-box"><span id="secs">00</span><small>секунд</small></div>
-        </div>
-        <div class="actions">
-            <button class="btn btn-lights" onclick="toggleLights()">💡 Огоньки</button>
-            <a class="btn btn-share" href="tg://msg_url?url=https%3A%2F%2Ft.me%2FN_d_o_bot&text=%F0%9F%8E%84%20%D0%97%D0%B0%D0%B6%D0%B8%D0%B3%D0%B0%D0%B9%20%D0%BD%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%D0%B4%D0%BD%D1%8E%D1%8E%20%D1%91%D0%BB%D0%BA%D1%83%20%D0%B2%D0%BC%D0%B5%D1%81%D1%82%D0%B5%20%D1%81%D0%BE%20%D0%BC%D0%BD%D0%BE%D0%B9!">🎁 Отправить</a>
-        </div>
-    </div>
-
-    <script>
-const tg = window.Telegram ? window.Telegram.WebApp : null;
-if (tg) {
-tg.ready();
-tg.expand();
-if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-const name = tg.initDataUnsafe.user.first_name;
-document.getElementById('greeting').innerText = "С наступающим, " + name + "! 🎄";
-}
-}
-// Переключение огоньков по нажатию на кнопку или саму ёлку
-function toggleLights() {
-document.getElementById('treeStage').classList.toggle('tree-off');
-if (tg && tg.HapticFeedback) {
-tg.HapticFeedback.impactOccurred('light');
-}
-}
-// Обратный отсчёт до 1 января
-function updateTimer() {
-const now = new Date();
-const nextYear = now.getFullYear() + 1;
-const newYearDate = new Date(nextYear, 0, 1, 0, 0, 0);
-const diff = newYearDate - now;
-const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-const m = Math.floor((diff / 1000 / 60) % 60);
-const s = Math.floor((diff / 1000) % 60);
-document.getElementById('days').innerText = String(d).padStart(2, '0');
-document.getElementById('hours').innerText = String(h).padStart(2, '0');
-document.getElementById('mins').innerText = String(m).padStart(2, '0');
-document.getElementById('secs').innerText = String(s).padStart(2, '0');
-}
-setInterval(updateTimer, 1000);
-updateTimer();
-// Генерация снежинок
-function createSnowflake() {
-const flake = document.createElement('div');
-flake.className = 'snowflake';
-flake.innerText = '❄';
-flake.style.left = Math.random() * 100 + 'vw';
-flake.style.fontSize = (Math.random() * 10 + 10) + 'px';
-flake.style.animationDuration = (Math.random() * 5 + 5) + 's';
-document.body.appendChild(flake);
-setTimeout(() => flake.remove(), 10000);
-}
-setInterval(createSnowflake, 400);
+<canvas id="snowCanvas"></canvas>
+<div class="header"><h1 id="greeting">С наступающим Новым годом! ✨</h1></div>
+<div class="tree-stage" id="treeStage" onclick="toggleLights()">
+<svg class="tree-svg" viewBox="0 0 360 390" xmlns="http://w3.org">
+<defs>
+<linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cfe4f7"/></linearGradient>
+<linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#4a2c11"/><stop offset="50%" stop-color="#6e441e"/><stop offset="100%" stop-color="#3b220c"/></linearGradient>
+</defs>
+<rect x="162" y="315" width="36" height="42" fill="url(#trunkGrad)"/>
+<rect x="24" y="352" width="312" height="24" rx="4" fill="url(#snowGrad)"/>
+<rect x="24" y="352" width="312" height="5" rx="2" fill="#ffffff" opacity="0.9"/>
+<path d="M 180,210 L 60,322 L 85,314 L 105,326 L 135,316 L 160,328 L 180,320 L 200,328 L 225,316 L 255,326 L 275,314 L 300,322 Z" fill="#0f4c29"/>
+<path d="M 180,210 L 180,320 L 200,328 L 225,316 L 255,326 L 275,314 L 300,322 Z" fill="#0b3b1f"/>
+<path d="M 180,150 L 78,252 L 102,245 L 124,256 L 152,247 L 180,256 L 208,247 L 236,256 L 258,245 L 282,252 Z" fill="#146135"/>
+<path d="M 180,150 L 180,256 L 208,247 L 236,256 L 258,245 L 282,252 Z" fill="#0f4c29"/>
+<path d="M 180,95 L 98,185 L 122,178 L 146,188 L 180,180 L 214,188 L 238,178 L 262,185 Z" fill="#197842"/>
+<path d="M 180,95 L 180,180 L 214,188 L 238,178 L 262,185 Z" fill="#146135"/>
+<path d="M 180,42 L 122,122 L 145,116 L 165,125 L 180,119 L 195,125 L 215,116 L 238,122 Z" fill="#1f9150"/>
+<path d="M 180,42 L 180,119 L 195,125 L 215,116 L 238,122 Z" fill="#197842"/>
+<path d="M 122,122 Q 133,115 145,116 M 215,116 Q 227,115 238,122" stroke="#e8f4fc" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+<path d="M 98,185 Q 110,178 122,178 M 238,178 Q 250,178 262,185" stroke="#e8f4fc" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+<path d="M 78,252 Q 90,245 102,245 M 258,245 Q 270,245 282,252" stroke="#e8f4fc" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+<path d="M 60,322 Q 72,314 85,314 M 275,314 Q 288,314 300,322" stroke="#e8f4fc" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+<path d="M 140 105 Q 180 122 220 105" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" fill="none"/>
+<path d="M 115 168 Q 180 192 245 168" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" fill="none"/>
+<path d="M 95 232 Q 180 262 265 232" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" fill="none"/>
+<path d="M 76 298 Q 180 332 284 298" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" fill="none"/>
+<polygon class="star" points="180,8 187,24 205,24 191,35 196,52 180,42 164,52 169,35 155,24 173,24" fill="#ffd700"/>
+<circle class="light c1" cx="152" cy="108" r="5"/><circle class="light c2" cx="180" cy="113" r="5"/><circle class="light c3" cx="208" cy="108" r="5"/>
+<circle class="light c4" cx="130" cy="172" r="5.5"/><circle class="light c1" cx="163" cy="179" r="5.5"/><circle class="light c2" cx="197" cy="179" r="5.5"/><circle class="light c3" cx="230" cy="172" r="5.5"/>
+<circle class="light c2" cx="110" cy="236" r="5.5"/><circle class="light c3" cx="145" cy="245" r="5.5"/><circle class="light c4" cx="180" cy="248" r="5.5"/><circle class="light c1" cx="215" cy="245" r="5.5"/><circle class="light c2" cx="250" cy="236" r="5.5"/>
+<circle class="light c1" cx="92" cy="302" r="6"/><circle class="light c2" cx="127" cy="311" r="6"/><circle class="light c3" cx="162" cy="315" r="6"/><circle class="light c4" cx="198" cy="315" r="6"/><circle class="light c1" cx="233" cy="311" r="6"/><circle class="light c2" cx="268" cy="302" r="6"/>
+</svg>
+</div>
+<div class="footer">
+<div class="footer-title">До Нового года осталось</div>
+<div class="timer">
+<div class="time-box"><span id="days">00</span><small>дней</small></div>
+<div class="time-box"><span id="hours">00</span><small>часов</small></div>
+<div class="time-box"><span id="mins">00</span><small>минут</small></div>
+<div class="time-box"><span id="secs">00</span><small>секунд</small></div>
+</div>
+<div class="actions">
+<button class="btn btn-lights" onclick="toggleLights()">💡 Огоньки</button>
+<a class="btn btn-share" href="tg://msg_url?url=https%3A%2F%2Ft.me%2FN_d_o_bot&text=%F0%9F%8E%84%20%D0%97%D0%B0%D0%B6%D0%B8%D0%B3%D0%B0%D0%B9%20%D0%BD%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%D0%B4%D0%BD%D1%8E%D1%8E%20%D1%91%D0%BB%D0%BA%D1%83%20%D0%B2%D0%BC%D0%B5%D1%81%D1%82%D0%B5%20%D1%81%D0%BE%20%D0%BC%D0%BD%D0%BE%D0%B9!">🎁 Отправить</a>
+</div>
+</div>
+<script>
+var tg=window.Telegram?window.Telegram.WebApp:null;
+if(tg){tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user){document.getElementById('greeting').innerText="С наступающим, "+tg.initDataUnsafe.user.first_name+"! 🎄";}}
+function toggleLights(){document.getElementById('treeStage').classList.toggle('tree-off');if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');}
+function updateTimer(){var now=new Date(),nextYear=now.getFullYear()+1,diff=new Date(nextYear,0,1,0,0,0)-now;if(diff<0)diff=0;document.getElementById('days').innerText=String(Math.floor(diff/86400000)).padStart(2,'0');document.getElementById('hours').innerText=String(Math.floor((diff/3600000)%24)).padStart(2,'0');document.getElementById('mins').innerText=String(Math.floor((diff/60000)%60)).padStart(2,'0');document.getElementById('secs').innerText=String(Math.floor((diff/1000)%60)).padStart(2,'0');}
+setInterval(updateTimer,1000);updateTimer();
+var canvas=document.getElementById('snowCanvas'),ctx=canvas.getContext('2d'),width,height,flakes=[];
+function initSnow(){width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight;flakes=[];for(var i=0;i<65;i++){flakes.push({x:Math.random()*width,y:Math.random()*height,r:Math.random()*2.5+1,d:Math.random()*1+0.4,w:Math.random()*0.6-0.3});}}
+function drawSnow(){ctx.clearRect(0,0,width,height);ctx.fillStyle="rgba(255,255,255,0.75)";ctx.beginPath();for(var i=0;i<flakes.length;i++){var f=flakes[i];ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,0,Math.PI*2,true);}ctx.fill();for(var i=0;i<flakes.length;i++){var f=flakes[i];f.y+=f.d;f.x+=f.w;if(f.y>height){f.y=-5;f.x=Math.random()*width;}if(f.x>width)f.x=0;if(f.x<0)f.x=width;}requestAnimationFrame(drawSnow);}
+window.addEventListener('resize',initSnow);initSnow();drawSnow();
+</script>
+</body>
+</html>
