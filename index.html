@@ -81,28 +81,53 @@ body{background:radial-gradient(circle at 50% 35%,#162b4d 0%,#09111e 100%);color
 </div>
 <div class="actions">
 <button class="btn btn-lights" onclick="toggleLights()">💡 Огоньки</button>
-<a class="btn btn-share" href="tg://msg_url?url=https%3A%2F%2Ft.me%2FN_d_o_bot&text=%F0%9F%8E%84%20%D0%97%D0%B0%D0%B6%D0%B8%D0%B3%D0%B0%D0%B9%20%D0%BD%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%D0%B4%D0%BD%D1%8E%D1%8E%20%D1%91%D0%BB%D0%BA%D1%83%20%D0%B2%D0%BC%D0%B5%D1%81%D1%82%D0%B5%20%D1%81%D0%BE%20%D0%BC%D0%BD%D0%BE%D0%B9!">🎁 Отправить</a>
+<button class="btn btn-share" id="shareBtn">🎁 Отправить</button>
 </div>
 </div>
 <script>
 var tg=window.Telegram?window.Telegram.WebApp:null;
 if(tg){tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user){document.getElementById('greeting').innerText="С наступающим, "+tg.initDataUnsafe.user.first_name+"! 🎄";}}
 function toggleLights(){document.getElementById('treeStage').classList.toggle('tree-off');if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');}
-function shareTree(){
-var b=document.getElementById('shareBtn');
-var msg="🎄 Зажигай новогоднюю ёлку вместе со мной! https://t.me";
-try{
-if(tg&&tg.switchInlineQuery){tg.switchInlineQuery("🎄 Зажигай новогоднюю ёлку!",["users","groups"]);return;}
-}catch(e){}
-var ta=document.createElement("textarea");ta.value=msg;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);
-b.innerText="✅ Ссылка скопирована!";b.style.background="#197842";
-setTimeout(function(){b.innerText="🎁 Отправить";b.style.background="#2aabee";},2500);
-}
+document.getElementById('shareBtn').addEventListener('click', function() {
+    var b = this;
+    var msg = "🎄 Зажигай новогоднюю ёлку вместе со мной! https://t.me";
+    var shareUrl = "https://t.me" + encodeURIComponent("https://t.me") + "&text=" + encodeURIComponent("🎄 Зажигай новогоднюю ёлку вместе со мной!");
+    
+    // Попытка 1: Нативный метод Telegram (работает на мобильных)
+    try {
+        if (tg && tg.openTelegramLink) {
+            tg.openTelegramLink(shareUrl);
+            return;
+        }
+    } catch (e) {}
+
+    // Попытка 2: Копирование в буфер обмена (для ПК)
+    try {
+        var ta = document.createElement("textarea");
+        ta.value = msg;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        var successful = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (successful) {
+            b.innerText = "✅ Ссылка скопирована!";
+            b.style.background = "#197842";
+            setTimeout(function() { b.innerText = "🎁 Отправить"; b.style.background = "#2aabee"; }, 2500);
+            return;
+        }
+    } catch (e) {}
+
+    // Попытка 3: Резервное окно (если всё заблокировано)
+    window.prompt("Скопируйте ссылку (Ctrl+C), чтобы отправить другу:", msg);
+});
 function updateTimer(){var now=new Date(),nextYear=now.getFullYear()+1,diff=new Date(nextYear,0,1,0,0,0)-now;if(diff<0)diff=0;document.getElementById('days').innerText=String(Math.floor(diff/86400000)).padStart(2,'0');document.getElementById('hours').innerText=String(Math.floor((diff/3600000)%24)).padStart(2,'0');document.getElementById('mins').innerText=String(Math.floor((diff/60000)%60)).padStart(2,'0');document.getElementById('secs').innerText=String(Math.floor((diff/1000)%60)).padStart(2,'0');}
 setInterval(updateTimer,1000);updateTimer();
 var canvas=document.getElementById('snowCanvas'),ctx=canvas.getContext('2d'),width,height,flakes=[];
-function initSnow(){width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight;flakes=[];for(var i=0;i<65;i++){flakes.push({x:Math.random()*width,y:Math.random()*height,r:Math.random()*2.5+1,d:Math.random()*1+0.4,w:Math.random()*0.6-0.3});}}
-function drawSnow(){ctx.clearRect(0,0,width,height);ctx.fillStyle="rgba(255,255,255,0.75)";ctx.beginPath();for(var i=0;i<flakes.length;i++){var f=flakes[i];ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,0,Math.PI*2,true);}ctx.fill();for(var i=0;i<flakes.length;i++){var f=flakes[i];f.y+=f.d;f.x+=f.w;if(f.y>height){f.y=-5;f.x=Math.random()*width;}if(f.x>width)f.x=0;if(f.x<0)f.x=width;}requestAnimationFrame(drawSnow);}
+function initSnow(){width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight;flakes=[];for(var i=0;i<65;i++){flakes.push({x:Math.random()*width,y:Math.random()*height,r:Math.random()*2.5+1,d:Math.random()*1+0.4,w:Math.random()0.6-0.3});}}
+function drawSnow(){ctx.clearRect(0,0,width,height);ctx.fillStyle="rgba(255,255,255,0.75)";ctx.beginPath();for(var i=0;i<flakes.length;i++){var f=flakes[i];ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,0,Math.PI2,true);}ctx.fill();for(var i=0;i<flakes.length;i++){var f=flakes[i];f.y+=f.d;f.x+=f.w;if(f.y>height){f.y=-5;f.x=Math.random()*width;}if(f.x>width)f.x=0;if(f.x<0)f.x=width;}requestAnimationFrame(drawSnow);}
 window.addEventListener('resize',initSnow);initSnow();drawSnow();
 </script>
 </body>
