@@ -81,7 +81,7 @@ body{background:radial-gradient(circle at 50% 35%,#13233d 0%,#060b14 100%);color
 </div>
 <script>
 try{var tg=window.Telegram.WebApp;tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user){document.getElementById('greet').innerText="С наступающим, "+tg.initDataUnsafe.user.first_name+"! 🎄";}}catch(e){}
-function shareBot(){if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.switchInlineQuery("🎄 Зажигай новогоднюю ёлку!",["users","groups","channels"]);}}
+function shareBot(){var b=document.querySelector(".btn-s"),t=document.createElement("textarea");t.value="🎄 Зажигай новогоднюю ёлку вместе со мной! @N_d_o_bot";document.body.appendChild(t);t.select();document.execCommand("copy");document.body.removeChild(t);b.innerText="✅ Скопировано!";b.style.background="#197842";setTimeout(function(){b.innerText="🎁 Поделиться";b.style.background="#2aabee";},2500);}
 function toggleLights(){document.getElementById('stage').classList.toggle('off');try{window.Telegram.WebApp.HapticFeedback.impactOccurred('light');}catch(e){}}
 function tick(){var n=new Date(),y=n.getFullYear()+1,df=new Date(y,0,1,0,0,0)-n;if(df<0)df=0;document.getElementById('d').innerText=String(Math.floor(df/86400000)).padStart(2,'0');document.getElementById('h').innerText=String(Math.floor((df/3600000)%24)).padStart(2,'0');document.getElementById('m').innerText=String(Math.floor((df/60000)%60)).padStart(2,'0');document.getElementById('s').innerText=String(Math.floor((df/1000)%60)).padStart(2,'0');}
 setInterval(tick,1000);tick();
