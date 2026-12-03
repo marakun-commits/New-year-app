@@ -209,16 +209,19 @@
         updateTimer();
 
         // Поделиться приложением в чате
-      function shareApp() {
+     function shareApp() {
             const botUrl = "https://t.me";
             const text = "✨ Зажигай новогоднюю гирлянду вместе со мной!";
-            const shareUrl = "https://t.me" + encodeURIComponent(botUrl) + "&text=" + encodeURIComponent(text);
             
-            if (tg && tg.openTelegramLink) {
-                tg.openTelegramLink(shareUrl);
-            } else {
-                window.open(shareUrl, "_blank");
-            }
+            // Прямая системная ссылка Telegram для пересылки
+            const tgDirectUrl = "tg://msg_url?url=" + encodeURIComponent(botUrl) + "&text=" + encodeURIComponent(text);
+            
+            // Создаем невидимую ссылку и программно нажимаем на неё
+            const link = document.createElement("a");
+            link.href = tgDirectUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         }
     </script>
 </body>
