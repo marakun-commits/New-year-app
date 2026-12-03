@@ -80,8 +80,8 @@ body{background:radial-gradient(circle at 50% 35%,#13233d 0%,#060b14 100%);color
 </div>
 </div>
 <script>
-function shareBot(){var u="https://t.me!";if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openTelegramLink){window.Telegram.WebApp.openTelegramLink(u);}else{window.location.href=u;}}
 try{var tg=window.Telegram.WebApp;tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user){document.getElementById('greet').innerText="С наступающим, "+tg.initDataUnsafe.user.first_name+"! 🎄";}}catch(e){}
+function shareBot(){var u="https://t.me!";if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openTelegramLink){window.Telegram.WebApp.openTelegramLink(u);}else{window.location.href=u;}}
 function toggleLights(){document.getElementById('stage').classList.toggle('off');try{window.Telegram.WebApp.HapticFeedback.impactOccurred('light');}catch(e){}}
 function tick(){var n=new Date(),y=n.getFullYear()+1,df=new Date(y,0,1,0,0,0)-n;if(df<0)df=0;document.getElementById('d').innerText=String(Math.floor(df/86400000)).padStart(2,'0');document.getElementById('h').innerText=String(Math.floor((df/3600000)%24)).padStart(2,'0');document.getElementById('m').innerText=String(Math.floor((df/60000)%60)).padStart(2,'0');document.getElementById('s').innerText=String(Math.floor((df/1000)%60)).padStart(2,'0');}
 setInterval(tick,1000);tick();
@@ -90,5 +90,3 @@ function rs(){w=c.width=window.innerWidth;h=c.height=window.innerHeight;fl=[];fo
 function dr(){x.clearRect(0,0,w,h);x.fillStyle="rgba(255,255,255,0.8)";x.beginPath();for(var i=0;i<fl.length;i++){var f=fl[i];x.moveTo(f.x,f.y);x.arc(f.x,f.y,f.r,0,Math.PI*2);}x.fill();for(var i=0;i<fl.length;i++){var f=fl[i];f.y+=f.v;f.x+=f.d;if(f.y>h){f.y=-5;f.x=Math.random()*w;}if(f.x>w)f.x=0;if(f.x<0)f.x=w;}requestAnimationFrame(dr);}
 window.addEventListener('resize',rs);rs();dr();
 </script>
-</body>
-</html>
