@@ -88,7 +88,16 @@ body{background:radial-gradient(circle at 50% 35%,#162b4d 0%,#09111e 100%);color
 var tg=window.Telegram?window.Telegram.WebApp:null;
 if(tg){tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user){document.getElementById('greeting').innerText="С наступающим, "+tg.initDataUnsafe.user.first_name+"! 🎄";}}
 function toggleLights(){document.getElementById('treeStage').classList.toggle('tree-off');if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');}
-function shareTree(){var u="https://t.me"+encodeURIComponent("https://t.me")+"&text="+encodeURIComponent("🎄 Зажигай новогоднюю ёлку вместе со мной!");if(tg&&tg.openTelegramLink){tg.openTelegramLink(u);}else{window.open(u,"_blank");}}
+function shareTree(){
+var b=document.getElementById('shareBtn');
+var msg="🎄 Зажигай новогоднюю ёлку вместе со мной! https://t.me";
+try{
+if(tg&&tg.switchInlineQuery){tg.switchInlineQuery("🎄 Зажигай новогоднюю ёлку!",["users","groups"]);return;}
+}catch(e){}
+var ta=document.createElement("textarea");ta.value=msg;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);
+b.innerText="✅ Ссылка скопирована!";b.style.background="#197842";
+setTimeout(function(){b.innerText="🎁 Отправить";b.style.background="#2aabee";},2500);
+}
 function updateTimer(){var now=new Date(),nextYear=now.getFullYear()+1,diff=new Date(nextYear,0,1,0,0,0)-now;if(diff<0)diff=0;document.getElementById('days').innerText=String(Math.floor(diff/86400000)).padStart(2,'0');document.getElementById('hours').innerText=String(Math.floor((diff/3600000)%24)).padStart(2,'0');document.getElementById('mins').innerText=String(Math.floor((diff/60000)%60)).padStart(2,'0');document.getElementById('secs').innerText=String(Math.floor((diff/1000)%60)).padStart(2,'0');}
 setInterval(updateTimer,1000);updateTimer();
 var canvas=document.getElementById('snowCanvas'),ctx=canvas.getContext('2d'),width,height,flakes=[];
