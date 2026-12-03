@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Новогоднее настроение</title>
-    <!-- Подключаем скрипт Telegram Web App -->
+    <!-- Правильная ссылка на скрипт Telegram Web App -->
     <script src="https://telegram.org"></script>
     <style>
         body {
@@ -171,20 +171,20 @@
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand(); // Разворачиваем на весь экран
-
-        // Подставляем имя пользователя из Telegram
-        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            const name = tg.initDataUnsafe.user.first_name;
-            document.getElementById('greeting').innerText = `С наступающим, ${name}! 🎄`;
+        const tg = window.Telegram ? window.Telegram.WebApp : null;
+        if (tg) {
+            tg.expand();
+            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                const name = tg.initDataUnsafe.user.first_name;
+                document.getElementById('greeting').innerText = `С наступающим, ${name}! 🎄`;
+            }
         }
 
         // Переключение гирлянды
         function toggleGarland() {
             document.getElementById('garland').classList.toggle('off');
-            if (tg.HapticFeedback) {
-                tg.HapticFeedback.impactOccurred('light'); // Легкая вибрация при нажатии
+            if (tg && tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
             }
         }
 
@@ -192,7 +192,7 @@
         function updateTimer() {
             const now = new Date();
             const nextYear = now.getFullYear() + 1;
-            const newYearDate = new Date(`January 1, ${nextYear} 00:00:00`);
+            const newYearDate = new Date(nextYear, 0, 1, 0, 0, 0);
             const diff = newYearDate - now;
 
             const d = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -210,11 +210,14 @@
 
         // Поделиться приложением в чате
         function shareApp() {
-           
-            const botUsername = "@spb_008"; 
+            const botUsername = "N_d_o_bot"; 
             const text = "✨ Зажигай новогоднюю гирлянду вместе со мной!";
             const shareUrl = `https://t.me{botUsername}&text=${encodeURIComponent(text)}`;
-            tg.openTelegramLink(shareUrl);
+            if (tg) {
+                tg.openTelegramLink(shareUrl);
+            } else {
+                window.open(shareUrl, '_blank');
+            }
         }
     </script>
 </body>
